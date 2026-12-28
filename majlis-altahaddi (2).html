@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لعبة اليوم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e1222;--panel:#181e35;--panel2:#222a47;--text:#f3f5ff;--muted:#9aa4c9;
+  --accent:#ffb547;--accent-ink:#1b1200;--teal:#5ad1c0;--danger:#ff6b7a;--ok:#5fdc8f;
+  --line:rgba(255,255,255,.08);--r:18px;
+}
+body.light{
+  --bg:#f5f2ea;--panel:#ffffff;--panel2:#ebe6d9;--text:#1c1f2e;--muted:#5b6381;
+  --accent:#c97d10;--accent-ink:#ffffff;--teal:#1c8f80;--danger:#d24757;--ok:#2a9d5c;
+  --line:rgba(0,0,0,.08);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+input{user-select:text}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:Tajawal,"Segoe UI",Tahoma,Arial,sans-serif;font-size:18px}
+body{min-height:100vh;transition:background .3s,color .3s}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 48px}
+.screen{display:none}
+.screen.on{display:block}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.brand{font-size:28px;font-weight:900;color:var(--accent);margin:0}
+.icons{display:flex;gap:8px}
+.ibtn{width:52px;height:52px;border-radius:16px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:24px;cursor:pointer}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.card h2,.arena h2{margin:0 0 10px;font-size:20px;color:var(--muted);font-weight:700}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:68px;border:none;border-radius:var(--r);background:var(--panel2);color:var(--text);font:inherit;font-size:22px;font-weight:700;cursor:pointer;padding:12px 16px;margin-bottom:10px;transition:transform .08s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.ok{background:var(--ok);color:#06210f}
+.btn.danger{background:var(--danger);color:#2a0008}
+.btn.ghost{background:transparent;border:2px solid var(--line)}
+.btn.small{min-height:48px;font-size:18px;width:auto;padding:8px 14px;margin:0}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.row{display:flex;gap:8px;align-items:center}
+.txt{flex:1;min-height:60px;border-radius:16px;border:2px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:20px;padding:0 14px;outline:none}
+.txt:focus{border-color:var(--accent)}
+.player{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel2);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.pname{font-weight:700;font-size:20px}
+.pscore{color:var(--accent);font-weight:900;font-size:22px}
+.x{background:none;border:none;color:var(--danger);font-size:26px;cursor:pointer;padding:0 6px}
+.big{font-size:34px;font-weight:900;text-align:center;line-height:1.6;padding:18px 8px}
+.center{text-align:center}
+.muted{color:var(--muted)}
+.pill{display:inline-block;padding:6px 12px;border-radius:999px;background:var(--panel2);font-weight:700}
+.timer{font-size:56px;font-weight:900;text-align:center;color:var(--teal);font-variant-numeric:tabular-nums}
+.bar{height:14px;border-radius:99px;background:var(--panel2);overflow:hidden;margin:10px 0}
+.bar>i{display:block;height:100%;background:var(--teal);width:100%}
+.cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:34px;background:var(--panel2);border:none;border-radius:14px;cursor:pointer;min-height:64px}
+.cell:disabled{cursor:default;opacity:.9}
+.secret{background:var(--panel2);border-radius:var(--r);padding:16px;text-align:center;margin-bottom:12px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--accent);color:var(--accent-ink);padding:12px 20px;border-radius:14px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50;max-width:90%;text-align:center}
+.toast.show{opacity:1}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:40}
+.overlay.on{display:flex}
+.sheet{background:var(--panel);border-radius:22px;padding:18px;width:100%;max-width:460px;max-height:85vh;overflow:auto}
+.hero{text-align:center;padding:14px 10px 4px}
+.hero-icon{font-size:64px;display:inline-block;animation:bob 2.4s ease-in-out infinite}
+.hero p{margin:6px 0 0;color:var(--muted);font-size:20px}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-10px) rotate(6deg)}}
+.mcard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:132px;border:none;border-radius:24px;cursor:pointer;font:inherit;font-size:21px;font-weight:900;color:#14101f;background:var(--c);box-shadow:0 8px 0 rgba(0,0,0,.35);transition:transform .1s,box-shadow .1s;margin:0;padding:12px 8px}
+.mcard:active{transform:translateY(6px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.mcard .ico{font-size:42px;line-height:1.1}
+.mcard small{font-size:13px;font-weight:600;opacity:.85;text-align:center;line-height:1.4}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1 class="brand">🎮 لعبة اليوم</h1>
+    <div class="icons">
+      <button class="ibtn" id="btnMute" onclick="toggleMute()" aria-label="الصوت">🔊</button>
+      <button class="ibtn" id="btnTheme" onclick="toggleTheme()" aria-label="الوضع">🌙</button>
+    </div>
+  </div>
+
+  <section id="s-home" class="screen on">
+    <div class="hero">
+      <div class="hero-icon">🎮</div>
+      <p>اجمعوا الشلة وخلّوا اللعب يبدأ!</p>
+    </div>
+    <div class="card">
+      <h2>اللاعبين (3 على الأقل، وأقصى 12)</h2>
+      <div class="row">
+        <input id="nameIn" class="txt" maxlength="16" placeholder="اكتب اسم اللاعب" onkeydown="if(event.key==='Enter')addPlayer()">
+        <button class="btn primary small" style="min-width:96px;min-height:60px" onclick="addPlayer()">إضافة</button>
+      </div>
+      <div id="plist" style="margin-top:12px"></div>
+    </div>
+
+    <div class="card">
+      <h2>عدد الجولات</h2>
+      <div class="grid3" id="roundBtns"></div>
+    </div>
+
+    <div class="card">
+      <h2>اختر النمط وابدأ الجلسة</h2>
+      <div class="grid2" id="modeBtns"></div>
+    </div>
+
+    <button class="btn ghost" id="btnResume" onclick="resumeGame()" style="display:none">▶️ متابعة الجلسة الحالية</button>
+    <button class="btn ghost" id="btnReset" onclick="resetScores()">🧹 تصفير النقاط</button>
+  </section>
+
+  <section id="s-game" class="screen">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <span class="pill" id="gMode"></span>
+        <span class="pill" id="gRound"></span>
+      </div>
+      <button class="btn ghost" style="min-height:56px;font-size:19px" onclick="openSwitch()">🔄 تبديل اللاعب: <span id="gHolder"></span></button>
+    </div>
+    <div class="card arena" id="arena"></div>
+    <div class="card">
+      <h2>الترتيب الحالي</h2>
+      <div id="gScores"></div>
+    </div>
+    <button class="btn ghost" onclick="quitToHome()">🏠 إنهاء الجلسة والعودة</button>
+  </section>
+
+  <section id="s-end" class="screen">
+    <div class="card" id="endCard"></div>
+    <button class="btn primary" onclick="saveImage()">📸 حفظ صورة الترتيب</button>
+    <button class="btn ok" onclick="newSession()">🔁 جلسة جديدة بنفس الأسماء</button>
+    <button class="btn ghost" onclick="goHome()">🏠 الرئيسية</button>
+  </section>
+</div>
+
+<div class="overlay" id="ovSwitch" onclick="if(event.target===this)closeSwitch()">
+  <div class="sheet">
+    <h2 class="muted" style="margin:0 0 12px">سلّم الجوال لـ</h2>
+    <div id="switchList"></div>
+    <button class="btn ghost" onclick="closeSwitch()">إلغاء</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<canvas id="cv" width="1080" height="1400" style="display:none"></canvas>
+
+<script>
+const KEY = 'majlis-tahaddi-v1';
+
+const MODES = [
+  {id:'outsider', name:'برا السالفة', icon:'🕵️', desc:'واحد ما يعرف الموضوع... خلّوه يتصرف!'},
+  {id:'liar',     name:'كذبة أو حقيقة', icon:'🤥', desc:'جملة تنقال... وتخمين: صح ولا كذب؟'},
+  {id:'who',      name:'مين فينا', icon:'👀', desc:'سؤال، والكل يصوّت على أقرب واحد له'},
+  {id:'five',     name:'تحدي الـ 5 ثوانٍ', icon:'⏱️', desc:'اذكر إجابة قبل ما يخلص الوقت'},
+  {id:'intruder', name:'الدخيل البصري', icon:'🔍', desc:'لقِ الشكل المختلف قبل الوقت'},
+  {id:'hide', name:'لعبة الخبايا', icon:'🙈', desc:'واحد يخبي شي، والباقين يلقونه قبل الوقت'},
+  {id:'act', name:'تمثيل بدون كلام', icon:'🎭', desc:'المتحدث يمثّل الكلمة بدون ولا حرف'},
+  {id:'proverb', name:'أكمل المثل', icon:'📜', desc:'الكل يكمل المثل قبل ما يكشف الجواب'},
+  {id:'quiz', name:'سؤال وجواب', icon:'🧠', desc:'اختاروا الجواب الصح من أربعة خيارات'}
+];
+
+const POOLS = {
+  outsider: ['مطعم','مطار','مدرسة','سوق','مستشفى','ملعب كرة قدم','حفلة زواج','مكتبة','شاطئ','مول تجاري','مقهى','سيارة','فندق','حديقة حيوانات','سينما','صالون حلاقة','مسجد','بنك','مخبز','مزرعة','ملعب تنس','محطة قطار','حديقة عامة','مختبر علوم'],
+  liar: [
+    {s:'الرياض كانت تُعرف قديماً باسم حجر اليمامة', t:true},
+    {s:'الماء يغلي عند 90 درجة مئوية على مستوى سطح البحر', t:false},
+    {s:'القلب البشري له أربع غرف', t:true},
+    {s:'الإنسان يستخدم 10% فقط من دماغه', t:false},
+    {s:'العسل تقريباً لا يفسد مع الوقت', t:true},
+    {s:'الزرافة لا تنام أبداً', t:false},
+    {s:'الأخطبوط له ثلاثة قلوب', t:true},
+    {s:'القمر يضيء بنوره الخاص', t:false},
+    {s:'الببغاء يستطيع تقليد الكلام البشري', t:true},
+    {s:'الذهب يذوب في الماء الساخن', t:false},
+    {s:'الشمس نجمة', t:true},
+    {s:'البرق أسخن من سطح الشمس بعدة أضعاف', t:true},
+    {s:'الفيل هو أكبر حيوان بري على الأرض', t:true},
+    {s:'الفراولة من الفواكه الحمضية مثل البرتقال', t:false},
+    {s:'القطط تستطيع تذوق الحلويات', t:false},
+    {s:'الصوت ينتقل أسرع في الماء منه في الهواء', t:true}
+  ],
+  who: [
+    'مين فينا أكثر واحد ينام بدري؟',
+    'مين فينا أكثر واحد يتأخر دائماً؟',
+    'مين فينا أكثر واحد يحب يطبخ؟',
+    'مين فينا أكثر واحد يتكلم في الجوال طول الوقت؟',
+    'مين فينا أكثر واحد بيخسر أول لعبة؟',
+    'مين فينا أكثر واحد يضحك على نفسه؟',
+    'مين فينا أكثر واحد يقدر يعيش بدون جوال يوم كامل؟',
+    'مين فينا أكثر واحد يسوي نفسه ما يسمع؟',
+    'مين فينا أكثر واحد يصير مشهور بكرة؟',
+    'مين فينا أكثر واحد يحب السفر بدون تخطيط؟',
+    'مين فينا أكثر واحد يتذكر كل الأعياد؟',
+    'مين فينا أكثر واحد يكثر الكلام لما يتوتر؟'
+  ],
+  act: ['قطة','طائرة','سباحة','قهوة','كرة قدم','طبخ','نوم','تصوير','ركض','حلاق','طيار','ضحك','بيانو','مطر','مشي على الحبل','صيد السمك','جبل','غسيل الصحون'],
+  proverb: [
+    {q:'من جدّ وجد، ومن ____ حصد', a:'زرع'},
+    {q:'الصبر مفتاح ____', a:'الفرج'},
+    {q:'الجار قبل ____', a:'الدار'},
+    {q:'الحاجة أم ____', a:'الاختراع'},
+    {q:'رب أخ لك لم تلده ____', a:'أمك'},
+    {q:'الوقت من ____', a:'ذهب'},
+    {q:'يد وحدة ما ____', a:'تصفق'},
+    {q:'اللي يبي العسل يصبر على لسع ____', a:'النحل'}
+  ],
+  quiz: [
+    {q:'كم عدد أيام الأسبوع؟', o:['5','6','7','8'], a:2},
+    {q:'ما عاصمة اليابان؟', o:['أوساكا','طوكيو','كيوتو','سيول'], a:1},
+    {q:'أي كوكب هو الأقرب للشمس؟', o:['الزهرة','عطارد','المريخ','الأرض'], a:1},
+    {q:'كم عدد أركان الإسلام؟', o:['4','5','6','7'], a:1},
+    {q:'ما أسرع حيوان بري؟', o:['الأسد','الفهد','الحصان','الذئب'], a:1},
+    {q:'كم عدد قارات العالم؟', o:['5','6','7','8'], a:2},
+    {q:'أي عنصر رمزه O؟', o:['الذهب','الأكسجين','الأوزون','الحديد'], a:1},
+    {q:'ما النهر الأطول في العالم بحسب الشائع؟', o:['النيل','الأمازون','المسيسيبي','الفرات'], a:0}
+  ],
+  hide: ['مفتاح','جوال','نظارة','ساعة يد','قلم','محفظة','علبة علكة','عملة معدنية','بطاقة هوية','ولاعة','تمرة','قطعة شوكولاتة','ساعة منبه','سماعة','مفتاح سيارة'],
+  five: ['حيوان','فاكهة','دولة عربية','مدينة سعودية','لعبة','مهنة','لون','أداة مطبخ','رياضة','خضار','نبات','ماركة سيارات','مشروب ساخن','بلد أوروبي'],
+  intruder: [
+    ['🐶','🐺'],['🍎','🍏'],['🌕','🌑'],['🚗','🚙'],['🦁','🐯'],['☕','🍵'],
+    ['⭐','🌟'],['🔵','🔷'],['🎲','🎯'],['🥐','🥖'],['🍔','🌭'],['😀','😃'],
+    ['🌳','🌲'],['🚀','🛸'],['🐸','🐢'],['🧀','🥛']
+  ]
+};
+
+function defaultState(){
+  return {players:[], total:10, counters:{}, dark:true, muted:true, game:null, lastPick:'mixed', lastTotal:10, seedBase:0};
+}
+let S;
+try { S = Object.assign(defaultState(), JSON.parse(localStorage.getItem(KEY)) || {}); }
+catch(e){ S = defaultState(); }
+if(!Array.isArray(S.players)) S.players = [];
+
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){}
+}
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- توليد عشوائي ثابت بالبذرة (Seed) ---------- */
+function hashStr(s){
+  let h = 2166136261;
+  for(const ch of String(s)){ h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function rng(seed){
+  let a = seed | 0;
+  return function(){
+    a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function shuffledIdx(n, seed){
+  const r = rng(seed);
+  const a = Array.from({length:n}, (_,i)=>i);
+  for(let i = n-1; i > 0; i--){
+    const j = Math.floor(r() * (i+1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+// يختار عنصر من المجموعة حسب رقم الجولة، ويعيد خلط المجموعة كل دورة كاملة لتفادي التكرار
+function pickFrom(pool, cnt){
+  const n = pool.length;
+  const cycle = Math.floor(cnt / n);
+  const order = shuffledIdx(n, hashStr('deck' + cycle));
+  return pool[order[cnt % n]];
+}
+function roundSeed(mode, cnt){
+  return (hashStr(mode) ^ Math.imul(cnt + 1, 2654435761 | 0)) >>> 0;
+}
+
+/* ---------- الصوت (Web Audio API) ---------- */
+let actx = null;
+function sound(type){
+  if(S.muted) return;
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if(actx.state === 'suspended') actx.resume();
+    const map = {
+      tick:[660,.05,'square',.04],
+      buzz:[220,.5,'sawtooth',.07],
+      win:[880,.25,'triangle',.09],
+      fail:[180,.3,'square',.06],
+      click:[520,.04,'sine',.05]
+    };
+    const [f,d,w,v] = map[type] || map.click;
+    const o = actx.createOscillator();
+    const g = actx.createGain();
+    o.type = w;
+    o.frequency.value = f;
+    g.gain.value = v;
+    g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + d);
+    o.connect(g).connect(actx.destination);
+    o.start();
+    o.stop(actx.currentTime + d);
+  }catch(e){}
+}
+
+/* ---------- أدوات عامة ---------- */
+let tickHandle = null;
+function clearTimer(){ if(tickHandle){ clearInterval(tickHandle); tickHandle = null; } }
+function runCountdown(total, onTick, onEnd, tickSound){
+  clearTimer();
+  const t0 = Date.now();
+  let last = null;
+  tickHandle = setInterval(()=>{
+    const left = Math.max(0, total - (Date.now() - t0)/1000);
+    const sec = Math.ceil(left);
+    if(sec !== last){ last = sec; if(tickSound && left > 0) sound('tick'); }
+    onTick(left);
+    if(left <= 0){ clearTimer(); onEnd(); }
+  }, 100);
+}
+function updTimer(left, total){
+  const n = $('tNum'); if(n) n.textContent = left.toFixed(1);
+  const b = $('tBar'); if(b) b.style.width = (left/total*100) + '%';
+}
+function fmt(sec){
+  const m = Math.floor(sec/60), s = Math.floor(sec%60);
+  return String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+}
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+function show(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  window.scrollTo(0,0);
+}
+function addPoints(map){
+  Object.entries(map).forEach(([i,v])=>{ if(S.players[i]) S.players[i].score += v; });
+}
+function applyPrefs(){
+  document.body.classList.toggle('light', !S.dark);
+  $('btnMute').textContent = S.muted ? '🔇' : '🔊';
+  $('btnTheme').textContent = S.dark ? '🌙' : '☀️';
+}
+function toggleTheme(){ S.dark = !S.dark; save(); applyPrefs(); }
+function toggleMute(){ S.muted = !S.muted; save(); applyPrefs(); toast(S.muted ? 'الصوت مقفول' : 'الصوت شغال'); }
+
+/* ---------- الرئيسية ---------- */
+function renderHome(){
+  $('plist').innerHTML = S.players.length
+    ? S.players.map((p,i)=>`<div class="player"><span class="pname">${esc(p.name)}</span><span class="row"><span class="pscore">${p.score}</span><button class="x" onclick="removePlayer(${i})" aria-label="حذف">✕</button></span></div>`).join('')
+    : '<p class="muted center">ما فيه لاعبين بعد</p>';
+  $('roundBtns').innerHTML = [5,10,15].map(n =>
+    `<button class="btn small ${S.total===n?'primary':'ghost'}" style="width:100%;justify-content:center" onclick="setTotal(${n})">${n} جولات</button>`
+  ).join('');
+  const modes = [{id:'mixed', name:'مختلط', icon:'🎲', desc:'كل جولة نمط مختلف'}].concat(MODES);
+  $('modeBtns').innerHTML = modes.map(m =>
+    `<button class="mcard" style="--c:${({mixed:'#ff7ab6',outsider:'#ffb547',liar:'#5ad1c0',who:'#8fa8ff',five:'#ff6b7a',intruder:'#7be495',hide:'#c79bff',act:'#ffd36e',proverb:'#ff9ecf',quiz:'#7fd8ff'})[m.id]}" onclick="startSession('${m.id}')"><span class="ico">${m.icon}</span>${m.name}<small>${m.desc}</small></button>`
+  ).join('');
+  $('btnResume').style.display = S.game ? '' : 'none';
+  applyPrefs();
+}
+function addPlayer(){
+  const v = $('nameIn').value.trim().slice(0,16);
+  if(!v){ toast('اكتب اسم اللاعب أولاً'); return; }
+  if(S.players.some(p => p.name === v)){ toast('الاسم موجود مسبقاً'); return; }
+  if(S.players.length >= 12){ toast('أقصى عدد 12 لاعب'); return; }
+  S.players.push({name:v, score:0});
+  $('nameIn').value = '';
+  save(); renderHome(); $('nameIn').focus();
+}
+function removePlayer(i){
+  if(S.game){ toast('أنهِ الجلسة أولاً لحذف لاعب'); return; }
+  S.players.splice(i,1);
+  save(); renderHome();
+}
+function setTotal(n){ S.total = n; save(); renderHome(); }
+// تأكيد بضغطتين بدل نافذة confirm لأن بعض المتصفحات والمعاينات تمنعها
+let resetArmed = false;
+function resetScores(){
+  const btn = $('btnReset');
+  if(!resetArmed){
+    resetArmed = true;
+    btn.textContent = '⚠️ اضغط مرة ثانية للتأكيد';
+    clearTimeout(resetScores._t);
+    resetScores._t = setTimeout(()=>{ resetArmed = false; btn.textContent = '🧹 تصفير النقاط'; }, 3000);
+    return;
+  }
+  resetArmed = false;
+  clearTimeout(resetScores._t);
+  S.players.forEach(p => p.score = 0);
+  S.game = null;
+  save(); renderHome(); toast('تم تصفير النقاط ✅');
+}
+
+/* ---------- بدء الجلسة وتجهيز الجولات ---------- */
+function startSession(pick){
+  if(S.players.length < 3){ toast('لازم 3 لاعبين على الأقل'); return; }
+  if(!S.seedBase) S.seedBase = Math.floor(Math.random() * 4294967295);
+  S.seedBase = Math.floor(Math.random() * 4294967295);
+  const modes = [];
+  const mixBase = hashStr('mix' + S.seedBase);
+  for(let r = 0; r < S.total; r++){
+    if(pick === 'mixed'){
+      const idx = Math.floor(rng(mixBase + r * 104729)() * MODES.length);
+      modes.push(MODES[idx].id);
+    } else {
+      modes.push(pick);
+    }
+  }
+  S.players.forEach(p => p.score = 0);
+  S.game = {modes, round:0, total:S.total, cur:null, pick};
+  S.lastPick = pick;
+  setupRound();
+  save();
+  show('s-game');
+  renderGame();
+}
+function resumeGame(){
+  if(!S.game) return;
+  show('s-game');
+  renderGame();
+}
+function setupRound(){
+  const g = S.game;
+  const n = S.players.length;
+  const mode = g.modes[g.round];
+  const cnt = S.counters[mode] || 0;
+  const seed = roundSeed(mode, cnt);
+  const cur = {mode, cnt, holder: Math.floor(rng(seed)() * n)};
+
+  if(mode === 'outsider'){
+    Object.assign(cur, {
+      topic: pickFrom(POOLS.outsider, cnt),
+      outsider: Math.floor(rng(seed + 7)() * n),
+      step: 0, shown: false, phase: 'reveal'
+    });
+  } else if(mode === 'liar'){
+    const st = pickFrom(POOLS.liar, cnt);
+    Object.assign(cur, {s: st.s, t: st.t, guesses: {}, phase: 'read'});
+  } else if(mode === 'who'){
+    Object.assign(cur, {prompt: pickFrom(POOLS.who, cnt), voter: 0, votes: [], phase: 'vote'});
+  } else if(mode === 'five'){
+    Object.assign(cur, {cat: 'اذكر اسم ' + pickFrom(POOLS.five, cnt), phase: 'ready'});
+  } else if(mode === 'hide'){
+    Object.assign(cur, {item: pickFrom(POOLS.hide, cnt), shown: false, phase: 'hide', found: null});
+  } else if(mode === 'act'){
+    Object.assign(cur, {word: pickFrom(POOLS.act, cnt), shown: false, phase: 'hide', found: null});
+  } else if(mode === 'proverb'){
+    Object.assign(cur, {pv: pickFrom(POOLS.proverb, cnt), phase: 'ready', found: null});
+  } else if(mode === 'quiz'){
+    Object.assign(cur, {qq: pickFrom(POOLS.quiz, cnt), phase: 'ask', pick: null});
+  } else if(mode === 'intruder'){
+    let pair = pickFrom(POOLS.intruder, cnt);
+    const r = rng(seed + 11);
+    if(r() < .5) pair = [pair[1], pair[0]];
+    const oddIdx = Math.floor(r() * 16);
+    const grid = Array.from({length:16}, (_,i) => i === oddIdx ? pair[1] : pair[0]);
+    Object.assign(cur, {grid, oddIdx, found:false, phase:'ready'});
+  }
+  g.cur = cur;
+}
+function nextRound(){
+  const g = S.game;
+  clearTimer();
+  S.counters[g.cur.mode] = (S.counters[g.cur.mode] || 0) + 1;
+  g.round++;
+  if(g.round >= g.total){
+    endSession();
+    return;
+  }
+  setupRound();
+  save();
+  renderGame();
+}
+function scoreList(){
+  return S.players.map((p,i)=>({name:p.name, score:p.score, i}))
+    .sort((a,b)=> b.score - a.score)
+    .map((p,k)=>`<div class="player" style="margin:0 0 6px"><span class="pname">${k+1}. ${esc(p.name)}</span><span class="pscore">${p.score}</span></div>`)
+    .join('');
+}
+
+/* ---------- عرض الجولة ---------- */
+function renderGame(){
+  const g = S.game;
+  const cur = g.cur;
+  const mode = MODES.find(m => m.id === cur.mode);
+  $('gMode').textContent = mode.icon + ' ' + mode.name;
+  $('gRound').textContent = `الجولة ${g.round+1} / ${g.total}`;
+  $('gHolder').textContent = S.players[cur.holder].name;
+  $('gScores').innerHTML = scoreList();
+  const a = $('arena');
+  const renderers = {outsider:renderOutsider, liar:renderLiar, who:renderWho, five:renderFive, intruder:renderIntruder, hide:renderHide, act:renderAct, proverb:renderProverb, quiz:renderQuiz};
+  renderers[cur.mode](a, cur);
+}
+
+/* ---------- نمط: برا السالفة ---------- */
+function renderOutsider(a, cur){
+  const P = S.players, n = P.length;
+  if(cur.phase === 'reveal'){
+    const who = P[cur.step];
+    a.innerHTML = `
+      <h2>كشف الأدوار (${cur.step+1} / ${n})</h2>
+      <div class="big">${esc(who.name)}</div>
+      ${cur.shown
+        ? `<div class="secret">${cur.step === cur.outsider
+            ? '<div style="font-size:52px">🕵️</div><div class="big" style="color:var(--danger);padding:6px">أنت برا السالفة!</div><p class="muted">حاول تعرف الموضوع من كلام الباقين</p>'
+            : `<p class="muted">الموضوع</p><div class="big" style="color:var(--accent);padding:6px">${esc(cur.topic)}</div>`}</div>
+           <button class="btn primary" onclick="outsiderNext()">أخفِ دوري والتالي ⬅️</button>`
+        : `<p class="center muted">اللاعب يضغط ويشوف دوره لحاله</p>
+           <button class="btn primary" onclick="outsiderShow()">👁️ اكشف دوري</button>`}`;
+    return;
+  }
+  if(cur.phase === 'talk'){
+    a.innerHTML = `
+      <h2>وقت النقاش</h2>
+      <div class="timer" id="tNum">03:00</div>
+      <div class="bar"><i id="tBar"></i></div>
+      <div class="grid2">
+        <button class="btn ghost" id="btnTalk" onclick="startTalk(this)">▶️ ابدأ 3 دقائق</button>
+        <button class="btn primary" onclick="outsiderVote()">🗳️ التصويت</button>
+      </div>`;
+    return;
+  }
+  if(cur.phase === 'vote'){
+    a.innerHTML = `
+      <h2>من هو برا السالفة؟</h2>
+      <p class="center muted">المجموعة تتفق على واحد</p>
+      <div class="grid2">${P.map((p,i)=>`<button class="btn" onclick="outsiderGuess(${i})">${esc(p.name)}</button>`).join('')}</div>`;
+    return;
+  }
+  // result
+  const caught = cur.guess === cur.outsider;
+  a.innerHTML = `
+    <div class="big">${caught ? '🎯 أمسكتوه!' : '😈 نجا البرا!'}</div>
+    <p class="center">البرا كان: <b>${esc(P[cur.outsider].name)}</b></p>
+    <p class="center">الموضوع: <b>${esc(cur.topic)}</b></p>
+    <p class="center muted">${caught ? 'كل واحد غير البرا +1' : 'البرا +2'}</p>
+    <button class="btn primary" onclick="nextRound()">التالي ⬅️</button>`;
+}
+function outsiderShow(){ S.game.cur.shown = true; save(); sound('click'); renderGame(); }
+function outsiderNext(){
+  const c = S.game.cur;
+  c.step++;
+  c.shown = false;
+  if(c.step >= S.players.length) c.phase = 'talk';
+  save(); renderGame();
+}
+function outsiderVote(){
+  clearTimer();
+  S.game.cur.phase = 'vote';
+  save(); renderGame();
+}
+function startTalk(btn){
+  if(btn) btn.disabled = true;
+  runCountdown(180, left => {
+    const n = $('tNum'); if(n) n.textContent = fmt(left);
+    const b = $('tBar'); if(b) b.style.width = (left/180*100) + '%';
+  }, () => {
+    const n = $('tNum'); if(n) n.textContent = '00:00';
+    sound('buzz');
+    toast('⏰ انتهى وقت النقاش');
+  }, false);
+}
+function outsiderGuess(i){
+  const c = S.game.cur;
+  const caught = i === c.outsider;
+  const awards = {};
+  c.guess = i;
+  if(caught){
+    S.players.forEach((_,k)=>{ if(k !== c.outsider) awards[k] = 1; });
+  } else {
+    awards[c.outsider] = 2;
+  }
+  c.awards = awards;
+  addPoints(awards);
+  c.phase = 'result';
+  save();
+  sound(caught ? 'win' : 'fail');
+  renderGame();
+}
+
+/* ---------- نمط: كذبة أو حقيقة ---------- */
+function renderLiar(a, cur){
+  const P = S.players;
+  const sp = P[cur.holder];
+  if(cur.phase === 'read'){
+    a.innerHTML = `
+      <h2>المتحدث: ${esc(sp.name)}</h2>
+      <div class="secret"><div class="big" style="padding:10px">"${esc(cur.s)}"</div></div>
+      <p class="center muted">اقراها بصوت عالي... ولا تكشف هل هي صح ولا كذب 😏</p>
+      <button class="btn primary" onclick="liarVote()">🤔 بدأ التخمين</button>`;
+    return;
+  }
+  if(cur.phase === 'vote'){
+    const need = P.length - 1;
+    const done = Object.keys(cur.guesses).length >= need;
+    a.innerHTML = `
+      <h2>خمّنوا: حقيقة ولا كذبة؟</h2>
+      ${P.map((p,i)=> i === cur.holder ? '' : `
+        <div class="player">
+          <span class="pname">${esc(p.name)}</span>
+          <span class="row">
+            <button class="btn small ${cur.guesses[i]==='t'?'ok':'ghost'}" onclick="liarSet(${i},'t')">✅ حقيقة</button>
+            <button class="btn small ${cur.guesses[i]==='f'?'danger':'ghost'}" onclick="liarSet(${i},'f')">❌ كذبة</button>
+          </span>
+        </div>`).join('')}
+      <button class="btn primary" style="margin-top:6px" onclick="liarReveal()" ${done?'':'disabled'}>🔓 كشف الإجابة</button>`;
+    return;
+  }
+  // result
+  const awards = cur.awards || {};
+  a.innerHTML = `
+    <div class="big">${cur.t ? '✅ حقيقة!' : '❌ كذبة!'}</div>
+    <div class="secret"><p style="margin:0;font-size:20px">${esc(cur.s)}</p></div>
+    ${P.map((p,i)=> i === cur.holder ? '' : `
+      <div class="player"><span class="pname">${esc(p.name)}</span><span class="pscore">${awards[i] ? '+'+awards[i] : '—'}</span></div>`).join('')}
+    <div class="player"><span class="pname">${esc(sp.name)} (المتحدث)</span><span class="pscore">${awards[cur.holder] ? '+'+awards[cur.holder] : '—'}</span></div>
+    <button class="btn primary" onclick="nextRound()">التالي ⬅️</button>`;
+}
+function liarVote(){
+  S.game.cur.phase = 'vote';
+  save(); renderGame();
+}
+function liarSet(i, v){
+  S.game.cur.guesses[i] = v;
+  save(); sound('click'); renderGame();
+}
+function liarReveal(){
+  const c = S.game.cur;
+  const awards = {};
+  let wrong = 0;
+  S.players.forEach((_,i)=>{
+    if(i === c.holder) return;
+    const right = (c.guesses[i] === 't') === c.t;
+    if(right) awards[i] = (awards[i] || 0) + 1;
+    else wrong++;
+  });
+  if(wrong) awards[c.holder] = wrong;
+  c.awards = awards;
+  addPoints(awards);
+  c.phase = 'result';
+  save(); sound('win'); renderGame();
+}
+
+/* ---------- نمط: مين فينا ---------- */
+function renderWho(a, cur){
+  const P = S.players;
+  if(cur.phase === 'vote'){
+    const v = cur.voter;
+    a.innerHTML = `
+      <h2>${esc(cur.prompt)}</h2>
+      <div class="secret"><p class="muted" style="margin:0">الدور على</p><div class="big" style="color:var(--accent);padding:6px">${esc(P[v].name)}</div></div>
+      <p class="center muted">اختار واحد (ما تقدر تختار نفسك)</p>
+      <div class="grid2">${P.map((p,i)=>`<button class="btn" ${i===v?'disabled':''} onclick="whoVote(${i})">${esc(p.name)}</button>`).join('')}</div>
+      <p class="center muted">صوّت ${v+1} من ${P.length}</p>`;
+    return;
+  }
+  const counts = cur.counts;
+  const max = Math.max(...counts, 1);
+  a.innerHTML = `
+    <h2>نتيجة: ${esc(cur.prompt)}</h2>
+    ${P.map((p,i)=>`
+      <div style="margin-bottom:12px">
+        <div class="row" style="justify-content:space-between"><b>${esc(p.name)}</b><span>${counts[i]} صوت ${cur.awards[i] ? '🏅 +1' : ''}</span></div>
+        <div class="bar" style="margin:6px 0 0"><i style="width:${counts[i]/max*100}%"></i></div>
+      </div>`).join('')}
+    <button class="btn primary" onclick="nextRound()">التالي ⬅️</button>`;
+}
+function whoVote(t){
+  const c = S.game.cur;
+  c.votes.push(t);
+  c.voter++;
+  if(c.voter >= S.players.length){
+    const counts = S.players.map((_,i)=> c.votes.filter(x => x === i).length);
+    const max = Math.max(...counts);
+    const awards = {};
+    if(max > 0) counts.forEach((k,i)=>{ if(k === max) awards[i] = 1; });
+    c.counts = counts;
+    c.awards = awards;
+    addPoints(awards);
+    c.phase = 'result';
+    sound('win');
+  } else {
+    sound('click');
+  }
+  save(); renderGame();
+}
+
+/* ---------- نمط: تحدي الـ 5 ثوانٍ ---------- */
+function renderFive(a, cur){
+  const h = S.players[cur.holder].name;
+  if(cur.phase === 'ready'){
+    a.innerHTML = `
+      <h2>${esc(h)} — عندك 5 ثوانٍ</h2>
+      <div class="big">${esc(cur.cat)}</div>
+      <button class="btn primary" onclick="fiveStart()">⏱️ ابدأ الوقت</button>`;
+    return;
+  }
+  if(cur.phase === 'run'){
+    a.innerHTML = `
+      <h2>${esc(h)} يتحدى...</h2>
+      <div class="big">${esc(cur.cat)}</div>
+      <div class="timer" id="tNum">5.0</div>
+      <div class="bar"><i id="tBar"></i></div>`;
+    return;
+  }
+  // judge
+  a.innerHTML = `
+    <h2>انتهى الوقت! هل نجح ${esc(h)}؟</h2>
+    <div class="big">${esc(cur.cat)}</div>
+    <div class="grid2">
+      <button class="btn ok" onclick="fiveJudge(true)">✅ نجح +2</button>
+      <button class="btn danger" onclick="fiveJudge(false)">❌ ما نجح</button>
+    </div>`;
+}
+function fiveStart(){
+  const c = S.game.cur;
+  c.phase = 'run';
+  save(); sound('click'); renderGame();
+  runCountdown(5, left => updTimer(left, 5), () => {
+    c.phase = 'judge';
+    save(); sound('buzz'); renderGame();
+  }, true);
+}
+function fiveJudge(ok){
+  const c = S.game.cur;
+  if(ok){
+    addPoints({[c.holder]: 2});
+    sound('win');
+    toast('+2 نقاط 🎉');
+  } else {
+    sound('fail');
+  }
+  nextRound();
+}
+
+/* ---------- نمط: الدخيل البصري ---------- */
+function renderIntruder(a, cur){
+  const h = S.players[cur.holder].name;
+  const grid = `<div class="grid4" style="margin:12px 0">${cur.grid.map((e,i)=>
+    `<button class="cell" ${cur.phase!=='play' && cur.phase!=='result' ? 'disabled' : ''} ${cur.phase!=='play' ? 'disabled' : ''}
+      style="${cur.phase==='result' && i===cur.oddIdx ? 'outline:3px solid var(--ok)' : ''}"
+      onclick="intruderPick(${i})">${e}</button>`).join('')}</div>`;
+  if(cur.phase === 'ready'){
+    a.innerHTML = `
+      <h2>${esc(h)} يلقى الدخيل</h2>
+      <p class="center muted">عندك 10 ثوانٍ، لقِ الشكل المختلف</p>
+      <button class="btn primary" onclick="intruderStart()">🔍 ابدأ</button>`;
+    return;
+  }
+  if(cur.phase === 'play'){
+    a.innerHTML = `
+      <h2>${esc(h)}، لقِ الدخيل!</h2>
+      <div class="timer" id="tNum">10.0</div>
+      <div class="bar"><i id="tBar"></i></div>${grid}`;
+    return;
+  }
+  a.innerHTML = `
+    <div class="big">${cur.found ? '🎯 لقاه '+esc(h)+' +2' : '⌛ ما لقاه '+esc(h)}</div>
+    ${grid}
+    <button class="btn primary" onclick="nextRound()">التالي ⬅️</button>`;
+}
+function intruderStart(){
+  const c = S.game.cur;
+  c.phase = 'play';
+  save(); sound('click'); renderGame();
+  runCountdown(10, left => updTimer(left, 10), () => {
+    if(c.phase !== 'play') return;
+    c.phase = 'result';
+    c.found = false;
+    save(); sound('fail'); renderGame();
+  }, true);
+}
+function intruderPick(i){
+  const c = S.game.cur;
+  if(c.phase !== 'play') return;
+  clearTimer();
+  const found = i === c.oddIdx;
+  c.found = found;
+  if(found) addPoints({[c.holder]: 2});
+  c.phase = 'result';
+  save();
+  sound(found ? 'win' : 'fail');
+  renderGame();
+}
+
+/* ---------- نمط: لعبة الخبايا ---------- */
+function renderHide(a, cur){
+  const P = S.players, h = P[cur.holder].name;
+  if(cur.phase === 'hide'){
+    a.innerHTML = `
+      <h2>المخبّي: ${esc(h)}</h2>
+      ${cur.shown
+        ? `<div class="secret"><p class="muted" style="margin:0">خبّي هذا الشي في المكان</p><div class="big" style="color:var(--accent);padding:6px">${esc(cur.item)}</div></div>
+           <input type="file" accept="image/*" capture="environment" id="hideCam" onchange="hidePhoto(this)" style="display:none">
+           ${cur.photo
+             ? `<img src="${cur.photo}" alt="" style="width:100%;border-radius:14px;margin-bottom:10px">
+                <button class="btn ghost" onclick="document.getElementById('hideCam').click()">🔁 صوّر من جديد</button>`
+             : `<button class="btn primary" onclick="document.getElementById('hideCam').click()">📷 صوّر مكان الإخفاء بالجوال</button>`}
+           <button class="btn primary" ${cur.photo ? '' : 'disabled'} onclick="hideStart()">✅ ابدأ البحث ⏱️</button>`
+        : `<p class="center muted">${esc(h)} يشوف الشي لحاله، والباقين يغمضون عيونهم 🙈</p>
+           <button class="btn primary" onclick="hideShow()">👁️ اكشف الشي للمخبّي</button>`}`;
+    return;
+  }
+  if(cur.phase === 'seek'){
+    a.innerHTML = `
+      <h2>يا الباقين، دوروا! 🔎</h2>
+      ${cur.photo ? `<img src="${cur.photo}" alt="" style="width:100%;border-radius:14px;margin-bottom:10px">` : ''}
+      <p class="center muted">الصورة وصلت لجوالكم، دوّروا على المكان اللي صوّره ${esc(h)}</p>
+      <div class="timer" id="tNum">60.0</div>
+      <div class="bar"><i id="tBar"></i></div>
+      <button class="btn ghost" onclick="hideStopSeek()">⏹️ انتهى البحث</button>`;
+    return;
+  }
+  if(cur.phase === 'pick'){
+    a.innerHTML = `
+      <h2>مين لقى ${esc(cur.item)}؟</h2>
+      <div class="grid2">${P.map((p,i)=> i === cur.holder ? '' : `<button class="btn" onclick="hidePick(${i})">🎯 ${esc(p.name)}</button>`).join('')}</div>
+      <button class="btn danger" onclick="hidePick(-1)">⌛ ما أحد لقاه</button>`;
+    return;
+  }
+  a.innerHTML = `
+    <div class="big">${cur.found >= 0 ? '🎯 ' + esc(P[cur.found].name) + ' لقاه +2' : '⌛ ما لقوه، ' + esc(h) + ' +2'}</div>
+    <p class="center">الشي كان: <b>${esc(cur.item)}</b></p>
+    <button class="btn primary" onclick="nextRound()">التالي ⬅️</button>`;
+}
+function hideShow(){ S.game.cur.shown = true; save(); sound('click'); renderGame(); }
+function hideStart(){
+  if(!S.game.cur.photo){ toast('صوّر مكان الإخفاء أولاً'); return; }
+  const c = S.game.cur;
+  c.phase = 'seek';
+  save(); sound('click'); renderGame();
+  runCountdown(60, left => updTimer(left, 60), () => {
+    if(c.phase !== 'seek') return;
+    hideEnd(-1);
+  }, true);
+}
+// يصغّر صورة الكاميرا ويحفظها بصيغة JPEG لتخفيف حجمها في التخزين
+function hidePhoto(input){
+  const f = input.files && input.files[0];
+  if(!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const max = 900;
+      const sc = Math.min(1, max / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * sc);
+      canvas.height = Math.round(img.height * sc);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      S.game.cur.photo = canvas.toDataURL('image/jpeg', 0.7);
+      save(); sound('click'); renderGame();
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(f);
+}
+function hideStopSeek(){
+  clearTimer();
+  S.game.cur.phase = 'pick';
+  save(); renderGame();
+}
+function hidePick(i){ hideEnd(i); }
+function hideEnd(i){
+  const c = S.game.cur;
+  clearTimer();
+  c.found = i;
+  c.awards = {};
+  if(i >= 0) c.awards[i] = 2;
+  else c.awards[c.holder] = 2;
+  addPoints(c.awards);
+  c.phase = 'result';
+  save(); sound(i >= 0 ? 'win' : 'fail'); renderGame();
+}
+
+/* ---------- نمط: تمثيل بدون كلام ---------- */
+function renderAct(a, cur){
+  const P = S.players, h = P[cur.holder].name;
+  if(cur.phase === 'hide'){
+    a.innerHTML = `
+      <h2>المتحدث: ${esc(h)}</h2>
+      ${cur.shown
+        ? `<div class="secret"><p class="muted" style="margin:0">مثّل هذي الكلمة بدون ولا حرف</p><div class="big" style="color:var(--accent);padding:6px">${esc(cur.word)}</div></div>
+           <button class="btn primary" onclick="actStart()">🎭 ابدأ التمثيل ⏱️</button>`
+        : `<p class="center muted">${esc(h)} يشوف الكلمة لحاله، والباقين يتجهزون</p>
+           <button class="btn primary" onclick="actShow()">👁️ اكشف الكلمة للمتحدث</button>`}`;
+    return;
+  }
+  if(cur.phase === 'seek'){
+    a.innerHTML = `
+      <h2>خمّنوا! 🤔</h2>
+      <div class="timer" id="tNum">60.0</div>
+      <div class="bar"><i id="tBar"></i></div>
+      <button class="btn ghost" onclick="actStopSeek()">⏹️ خمّنوها، أو خلص الوقت</button>`;
+    return;
+  }
+  if(cur.phase === 'pick'){
+    a.innerHTML = `
+      <h2>مين خمّن الكلمة؟</h2>
+      <div class="grid2">${P.map((p,i)=> i === cur.holder ? '' : `<button class="btn" onclick="actPick(${i})">🎯 ${esc(p.name)}</button>`).join('')}</div>
+      <button class="btn danger" onclick="actPick(-1)">⌛ ما أحد خمّنها</button>`;
+    return;
+  }
+  a.innerHTML = `
+    <div class="big">${cur.found >= 0 ? '🎉 ' + esc(P[cur.found].name) + ' خمّنها +2 و' + esc(h) + ' +1' : '😅 ما أحد خمّنها'}</div>
+    <p class="center">الكلمة كانت: <b>${esc(cur.word)}</b></p>
+    <button class="btn primary" onclick="nextRound()">التالي ⬅️</button>`;
+}
+function actShow(){ S.game.cur.shown = true; save(); sound('click'); renderGame(); }
+function actStart(){
+  const c = S.game.cur;
+  c.phase = 'seek';
+  save(); sound('click'); renderGame();
+  runCountdown(60, left => updTimer(left, 60), () => {
+    if(c.phase !== 'seek') return;
+    actEnd(-1);
+  }, true);
+}
+function actStopSeek(){
+  clearTimer();
+  S.game.cur.phase = 'pick';
+  save(); renderGame();
+}
+function actPick(i){ actEnd(i); }
+function actEnd(i){
+  const c = S.game.cur;
+  clearTimer();
+  c.found = i;
+  c.awards = {};
+  if(i >= 0){ c.awards[i] = 2; c.awards[c.holder] = 1; }
+  addPoints(c.awards);
+  c.phase = 'result';
+  save(); sound(i >= 0 ? 'win' : 'fail'); renderGame();
+}
+
+/* ---------- نمط: أكمل المثل ---------- */
+function renderProverb(a, cur){
+  const P = S.players, h = P[cur.holder].name;
+  if(cur.phase === 'ready'){
+    a.innerHTML = `
+      <h2>${esc(h)} يقرا المثل</h2>
+      <div class="secret"><div class="big" style="padding:10px">${esc(cur.pv.q)}</div></div>
+      <p class="center muted">الكل يحاول يكمّل المثل بصوت عالي</p>
+      <button class="btn primary" onclick="proverbReveal()">✅ جاهزين، اختاروا</button>`;
+    return;
+  }
+  if(cur.phase === 'pick'){
+    a.innerHTML = `
+      <h2>مين كمّل المثل صح؟</h2>
+      <div class="secret"><div class="big" style="padding:10px">${esc(cur.pv.q)}</div></div>
+      <div class="grid2">${P.map((p,i)=> i === cur.holder ? '' : `<button class="btn" onclick="proverbEnd(${i})">🎯 ${esc(p.name)}</button>`).join('')}</div>
+      <button class="btn danger" onclick="proverbEnd(-1)">⌛ ما أحد عرفه</button>`;
+    return;
+  }
+  a.innerHTML = `
+    <div class="big">${cur.found >= 0 ? '🎉 ' + esc(P[cur.found].name) + ' +2' : '😅 ما أحد عرفه'}</div>
+    <p class="center">المثل كامل: <b>${esc(cur.pv.q.replace('____', cur.pv.a))}</b></p>
+    <button class="btn primary" onclick="nextRound()">التالي ⬅️</button>`;
+}
+function proverbReveal(){ S.game.cur.phase = 'pick'; save(); renderGame(); }
+function proverbEnd(i){
+  const c = S.game.cur;
+  c.found = i;
+  c.awards = {};
+  if(i >= 0){ c.awards[i] = 2; addPoints(c.awards); }
+  c.phase = 'result';
+  save(); sound(i >= 0 ? 'win' : 'fail'); renderGame();
+}
+
+/* ---------- نمط: سؤال وجواب ---------- */
+function renderQuiz(a, cur){
+  const h = S.players[cur.holder].name, q = cur.qq;
+  if(cur.phase === 'ask'){
+    a.innerHTML = `
+      <h2>${esc(h)} يجاوب</h2>
+      <div class="secret"><div class="big" style="padding:10px">${esc(q.q)}</div></div>
+      <div class="grid2">${q.o.map((o,i)=>`<button class="btn" onclick="quizAnswer(${i})">${esc(o)}</button>`).join('')}</div>
+      <p class="center muted">الباقين يساعدون بالتفكير قبل ما يختار ${esc(h)}</p>`;
+    return;
+  }
+  const right = cur.pick === q.a;
+  a.innerHTML = `
+    <div class="big">${right ? '✅ صح! ' + esc(h) + ' +2' : '❌ غلط!'}</div>
+    <p class="center">الجواب الصحيح: <b>${esc(q.o[q.a])}</b></p>
+    <button class="btn primary" onclick="nextRound()">التالي ⬅️</button>`;
+}
+function quizAnswer(i){
+  const c = S.game.cur;
+  const right = i === c.qq.a;
+  c.pick = i;
+  if(right) addPoints({[c.holder]: 2});
+  c.phase = 'result';
+  save(); sound(right ? 'win' : 'fail'); renderGame();
+}
+
+/* ---------- تبديل اللاعب ---------- */
+function openSwitch(){
+  $('switchList').innerHTML = S.players.map((p,i)=>`<button class="btn" onclick="switchTo(${i})">${esc(p.name)}</button>`).join('');
+  $('ovSwitch').classList.add('on');
+}
+function closeSwitch(){ $('ovSwitch').classList.remove('on'); }
+function switchTo(i){
+  S.game.cur.holder = i;
+  save(); closeSwitch(); sound('click'); renderGame();
+}
+
+/* ---------- الختام ---------- */
+function quitToHome(){
+  clearTimer();
+  S.game = null;
+  save(); goHome();
+}
+function endSession(){
+  clearTimer();
+  S.lastTotal = S.game.total;
+  S.lastPick = S.game.pick;
+  S.game = null;
+  save();
+  show('s-end');
+  renderEnd();
+  sound('win');
+}
+function renderEnd(){
+  const rows = S.players.slice().sort((a,b)=> b.score - a.score);
+  const total = rows.reduce((s,p)=> s + p.score, 0);
+  const medal = ['🥇','🥈','🥉'];
+  $('endCard').innerHTML = `
+    <h2>🏁 ترتيب الفريق</h2>
+    ${rows.map((p,k)=>`
+      <div class="player" style="font-size:20px">
+        <span class="pname">${medal[k] || (k+1)} ${esc(p.name)}</span>
+        <span class="pscore">${p.score}</span>
+      </div>`).join('')}
+    <div class="center muted" style="margin-top:14px">عدد الجولات: <b>${S.lastTotal}</b> — مجموع نقاط الفريق: <b style="color:var(--teal)">${total}</b></div>`;
+}
+function roundRect(x, a, b, w, h, r){
+  x.beginPath();
+  x.moveTo(a+r, b);
+  x.arcTo(a+w, b, a+w, b+h, r);
+  x.arcTo(a+w, b+h, a, b+h, r);
+  x.arcTo(a, b+h, a, b, r);
+  x.arcTo(a, b, a+w, b, r);
+  x.closePath();
+}
+function saveImage(){
+  const rows = S.players.slice().sort((a,b)=> b.score - a.score);
+  const total = rows.reduce((s,p)=> s + p.score, 0);
+  const cv = $('cv');
+  const W = 1080;
+  const H = 420 + rows.length * 130 + 180;
+  cv.width = W; cv.height = H;
+  const x = cv.getContext('2d');
+  const g = x.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, '#141a33');
+  g.addColorStop(1, '#2a1f4a');
+  x.fillStyle = g;
+  x.fillRect(0, 0, W, H);
+  x.direction = 'rtl';
+  x.textAlign = 'center';
+  x.textBaseline = 'middle';
+  x.fillStyle = '#ffb547';
+  x.font = '900 84px Tajawal, Arial';
+  x.fillText('🎮 لعبة اليوم', W/2, 130);
+  x.fillStyle = '#9aa4c9';
+  x.font = '500 36px Tajawal, Arial';
+  x.fillText('ترتيب الجلسة — ' + S.lastTotal + ' جولات', W/2, 200);
+  rows.forEach((p,k)=>{
+    const y = 300 + k * 130;
+    x.fillStyle = 'rgba(255,255,255,.07)';
+    roundRect(x, 80, y, W-160, 110, 28);
+    x.fill();
+    x.textAlign = 'right';
+    x.fillStyle = '#f3f5ff';
+    x.font = '900 48px Tajawal, Arial';
+    x.fillText((k+1) + '. ' + p.name, W-130, y+55);
+    x.textAlign = 'left';
+    x.fillStyle = '#ffb547';
+    x.fillText(String(p.score), 130, y+55);
+  });
+  x.textAlign = 'center';
+  x.fillStyle = '#5ad1c0';
+  x.font = '900 52px Tajawal, Arial';
+  x.fillText('مجموع الفريق: ' + total, W/2, H - 90);
+  cv.toBlob(b => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(b);
+    a.download = 'majlis-altahaddi.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=> URL.revokeObjectURL(a.href), 4000);
+    toast('تم حفظ الصورة 📸');
+  }, 'image/png');
+}
+function newSession(){
+  if(S.players.length < 3){ goHome(); return; }
+  const pick = S.lastPick || 'mixed';
+  startSession(pick);
+}
+function goHome(){
+  show('s-home');
+  renderHome();
+}
+
+/* ---------- التشغيل الأولي ---------- */
+(function init(){
+  // أي مؤقت كان شغال عند إغلاق الصفحة يرجع للحالة الجاهزة بدون نقاط
+  if(S.game && S.game.cur){
+    const c = S.game.cur;
+    if(c.phase === 'run') c.phase = 'ready';
+    if(c.phase === 'play') c.phase = 'ready';
+    if(c.phase === 'seek') c.phase = 'pick';
+  }
+  renderHome();
+  show('s-home');
+  save();
+})();
+</script>
+</body>
+</html>
